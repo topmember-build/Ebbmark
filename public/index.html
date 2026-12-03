@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ebbmark</title><link rel="icon" href="/brand/ebbmark-mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root{--bg:#101418;--line:#262e35;--text:#dfe5e8;--mute:#8696a1;--ok:#3ecfb2;--loss:#e0a53a;--none:#ff7d82}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:13px/1.5 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1360px;margin:0 auto;border-inline:1px solid var(--line);min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line)}header img{height:28px}
+form{margin-left:auto;display:flex;flex:0 1 600px;min-width:0}
+input{flex:1;min-width:0;background:none;border:1px solid #3a454f;color:var(--text);padding:9px 12px;font:12px "DM Mono",monospace}
+button{background:var(--text);color:var(--bg);border:1px solid var(--text);padding:9px 16px;font:500 13px "DM Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+#status{padding:9px 24px;border-bottom:1px solid var(--line);color:var(--mute)}
+.k{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.k div{padding:16px 24px;border-right:1px solid var(--line);color:var(--mute)}.k div:last-child{border:0}.k b{display:block;color:#fff;font-size:28px;font-weight:500}
+.bar{display:flex;gap:2px;height:10px;margin:20px 24px 8px;background:var(--line)}.bar i{display:block;transition:width .5s}
+.leg{display:flex;flex-wrap:wrap;gap:6px 24px;padding:0 24px 14px;color:var(--mute)}.leg u{display:inline-block;width:9px;height:9px;margin-right:7px}
+.scroll{overflow-x:auto;border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse}
+th,td{text-align:right;white-space:nowrap;padding:10px 14px;border-bottom:1px solid #1d242a}th{color:var(--mute);font-weight:500;border-bottom-color:var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:24px;position:sticky;left:0;background:var(--bg)}th:last-child,td:last-child{padding-right:24px}
+td a{font:11px "DM Mono",monospace;color:#7d8e99;margin-left:10px}td strong{font-weight:700}
+em{font-style:normal;display:inline-block;padding:2px 9px;border:1px solid;font-size:12px}.sellable em{color:var(--ok)}.loss em{color:var(--loss)}.noroute em{color:var(--none)}.unknown em{color:var(--mute)}
+h2{font-size:15px;font-weight:500;padding:28px 24px 2px}h2+p{padding:0 24px;color:var(--mute);max-width:90ch}
+#chart{padding:12px 24px 24px}#chart svg{display:block;width:100%;height:auto;font:11px "DM Sans",system-ui,sans-serif;fill:var(--mute)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}.intro>div{padding:56px 40px 48px 24px}.intro h1{font-size:34px;line-height:1.2;font-weight:500;color:#fff;max-width:20ch}.intro>div>p{margin-top:16px;color:var(--mute);font-size:15px;max-width:54ch}
+#slot form{margin:28px 0 0;flex:none}#slot input{padding:13px 12px}.hint{margin-top:8px;color:var(--mute)}
+figure{border-left:1px solid var(--line);padding:32px 24px;min-width:0}figcaption{color:var(--mute);margin-bottom:12px}figure th,figure td{padding:10px 6px}figure th:first-child,figure td:first-child{padding-left:0;position:static}figure th:last-child,figure td:last-child{padding-right:0}figure .total td{font-weight:700}figure .bar{margin:18px 0 8px}figure p{color:var(--mute)}
+#empty h2{padding-bottom:12px}dl{border-top:1px solid var(--line);margin-bottom:8px}dl>div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:12px 24px;border-bottom:1px solid #1d242a}dd{color:var(--mute)}
+.pick{display:block;margin-top:4px;padding:2px 8px;font-size:11px;background:none;color:var(--text);border-color:#3a454f}
+#sizer{border-bottom:1px solid var(--line)}#sizer>p{padding:4px 24px 12px;color:var(--mute)}#sizer p a{color:var(--text)}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 48px;padding:8px 24px 18px;border-bottom:1px solid var(--line)}.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:var(--mute)}
+.ctl input{flex:0 0 260px;max-width:60vw;padding:0;border:0;accent-color:var(--ok)}select{background:var(--bg);color:var(--text);border:1px solid #3a454f;padding:7px;font:inherit}output{color:var(--text);min-width:4ch}
+#srows tr.sel td{background:#1b242b}
+footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:var(--mute);font-size:12px}footer a{color:var(--text)}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}figure{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:720px){.intro>div{padding:32px 16px}.intro h1{font-size:26px}figure{padding:24px 16px}figure em{padding:1px 4px}dl>div{grid-template-columns:1fr;gap:4px;padding:12px 16px}#slot form{flex-wrap:wrap}#slot input{flex-basis:100%}#slot button{flex:1;padding:12px}form{flex-basis:100%}.k{grid-template-columns:1fr 1fr}.k div{border-bottom:1px solid var(--line);padding:12px 16px}.k b{font-size:22px}header,#status,h2,h2+p,footer{padding-left:16px;padding-right:16px}th:first-child,td:first-child{padding-left:16px}td a{display:block;margin:0}#chart{padding:8px}}
+</style></head><body><main>
+<header><img src="/brand/ebbmark-logo-on-dark.svg" alt="Ebbmark">
+</header>
+<div id="status" role="status" hidden></div>
+<div id="empty">
+  <section class="intro">
+    <div>
+      <h1>Check what a Solana wallet’s tokens are quoted to sell for</h1>
+      <p>A wallet balance multiplies each token by its last price. That price can come from a pool far too small to buy what you hold. Ebbmark puts the balance next to a live sell quote and the pool data behind it.</p>
+      <div id="slot"><form id="f"><input id="w" placeholder="Solana wallet address" autocomplete="off" spellcheck="false" aria-label="Solana wallet address"><button id="go">Check wallet</button></form><p class="hint">Takes about 30 seconds. Read-only: no wallet connection or signature.</p></div>
+    </div>
+    <figure>
+      <figcaption>From a real scan on 3 December 2026, 22:37 WAT. Top 10 tokens in one wallet.</figcaption>
+      <table>
+        <thead><tr><th>Token</th><th>Paper</th><th>Exit quote</th><th>Liquidity</th></tr></thead>
+        <tbody>
+          <tr class="noroute"><td>POINTFARM</td><td>$154,242</td><td><em>No route</em></td><td>$118</td></tr>
+          <tr class="noroute"><td>Frank</td><td>$39,099</td><td><em>No route</em></td><td>$23</td></tr>
+          <tr class="noroute"><td>SPOTIFY</td><td>$22,802</td><td><em>No route</em></td><td>$58</td></tr>
+          <tr><td>PQC</td><td>$20,811</td><td>$16,002</td><td>$50,145</td></tr>
+          <tr class="total"><td>All 10 tokens</td><td>$240,314</td><td>$17,415</td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="bar" aria-hidden="true"><i style="width:7.2%;background:var(--ok)"></i><i style="width:92.8%;background:var(--line)"></i></div>
+      <p>7.2% of the paper value was quoted for sale.</p>
+    </figure>
+  </section>
+  <h2>What a scan checks</h2>
+  <dl>
+    <div><dt>Your balances</dt><dd>Token accounts and each mint’s freeze authority, read from Solana.</dd></div>
+    <div><dt>Paper value and pools</dt><dd>Price, liquidity and 24-hour volume from CoinGecko API.</dd></div>
+    <div><dt>Exit quote</dt><dd>What Jupiter quotes for selling each full balance into USDC.</dd></div>
+  </dl>
+  <h2>How to read a result</h2>
+  <dl>
+    <div class="sellable"><dt><em>Sellable</em></dt><dd>The quote is at least 90% of paper value.</dd></div>
+    <div class="loss"><dt><em>At a loss</em></dt><dd>There is a quote, but it is below 90% of paper value.</dd></div>
+    <div class="noroute"><dt><em>No route</em></dt><dd>Jupiter returned no quote for the full balance. A smaller amount or another venue may differ.</dd></div>
+    <div class="unknown"><dt><em>Unknown</em></dt><dd>A check failed, so the token is left out of the totals.</dd></div>
+  </dl>
+</div>
+<section id="result" hidden>
+  <div class="k"><div>Quoted exit<b id="exit"></b></div><div>Paper value<b id="paper"></b></div><div>Quoted share of paper<b id="pct"></b></div><div>Positions without a route<b id="nr"></b></div></div>
+  <div class="bar" aria-hidden="true"><i id="bx" style="background:var(--ok)"></i><i id="bl" style="background:var(--loss)"></i><i id="bn" style="background:var(--none)"></i></div>
+  <div class="leg"><span><u style="background:var(--ok)"></u>Quoted exit</span><span><u style="background:var(--loss)"></u>Gap to paper on quoted tokens</span><span><u style="background:var(--none)"></u>No route</span><span id="scope"></span></div>
+  <div class="scroll"><table><thead><tr><th>Token</th><th>Paper</th><th>Exit quote</th><th>Share</th><th>Pool liquidity</th><th>24h volume</th><th>Freeze authority</th><th>Checked</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <section id="sizer" hidden aria-labelledby="stitle">
+    <h2 id="stitle" tabindex="-1"></h2>
+    <p id="snote" role="status"></p>
+    <div class="ctl">
+      <label>Share of balance to sell<input type="range" id="range" min="0" max="6" step="1" value="6" list="stops"><output id="rpct"></output></label>
+      <label>Keep at least<select id="limit"><option value="95">95% of paper value</option><option value="90" selected>90% of paper value</option><option value="75">75% of paper value</option><option value="50">50% of paper value</option></select></label>
+    </div>
+    <div class="k"><div>Tokens sold<b id="samt"></b></div><div>Quoted USDC<b id="sexit"></b></div><div>Share of paper value<b id="sshare"></b></div><div>Largest tested size within limit<b id="sbest"></b></div></div>
+    <div class="scroll"><table><thead><tr><th>Size</th><th>Tokens</th><th>Paper</th><th>Quoted USDC</th><th>Share</th></tr></thead><tbody id="srows"></tbody></table></div>
+    <p><a id="swap" target="_blank" rel="noopener">Open this pair on Jupiter</a>. Ebbmark never signs or sends a transaction. Quotes change, so check the amount and figures there.</p>
+  </section>
+  <h2>Holding size against pool liquidity</h2>
+  <p>Above the diagonal, the paper value of the holding is larger than the liquidity CoinGecko reports for the token. Both scales are logarithmic.</p>
+  <div id="chart"></div>
+</section>
+<footer><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by Coingecko API</a> for prices, liquidity and volume. Exit quotes by Jupiter. Balances and freeze authority from Solana. Each token is quoted as if sold alone, into USDC. SOL, USDC and zero-decimal tokens are not counted. A quote is not a guaranteed sale, and this is not financial advice.</footer>
+</main><script>
+const $ = (id) => document.getElementById(id);
+const usd = (v) => v == null ? "unknown" : "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const svg = (tag, attrs, text) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
+const LABEL = { sellable: "Sellable", loss: "At a loss", noroute: "No route", unknown: "Unknown" };
+const COLOR = { sellable: "#3ecfb2", loss: "#e0a53a", noroute: "#ff7d82", unknown: "#8696a1" };
+let list = [], expected = 0;
+
+function totals() {
+  const known = list.filter((t) => t.verdict !== "unknown");
+  const sum = (a, f) => a.reduce((s, t) => s + f(t), 0);
+  const paper = sum(known, (t) => t.paper), exit = sum(known, (t) => t.exit);
+  const none = sum(known.filter((t) => t.verdict === "noroute"), (t) => t.paper);
+  const gap = sum(known.filter((t) => t.verdict !== "noroute"), (t) => Math.max(0, t.paper - t.exit));
+  const whole = exit + gap + none;
+  $("exit").textContent = known.length ? usd(exit) : "pending";
+  $("paper").textContent = known.length ? usd(paper) : "pending";
+  $("pct").textContent = paper ? (exit / paper * 100).toFixed(1) + "%" : "pending";
+  $("nr").textContent = `${list.filter((t) => t.verdict === "noroute").length} of ${list.length}`;
+  for (const [id, v] of [["bx", exit], ["bl", gap], ["bn", none]]) $(id).style.width = (whole ? v / whole * 100 : 0) + "%";
+}
+
+function row(t) {
+  const tr = el("tr", null, t.verdict);
+  const first = el("td"); first.append(el("strong", t.symbol || "?"));
+  const link = el("a", `${t.mint.slice(0, 4)}…${t.mint.slice(-4)}`); link.href = "https://solscan.io/token/" + encodeURIComponent(t.mint); link.target = "_blank"; link.rel = "noopener"; first.append(link);
+  const pick = el("button", "Test sell sizes", "pick"); pick.type = "button"; pick.addEventListener("click", () => sizes(t)); first.append(pick);
+  tr.append(first);
+  for (const v of [usd(t.paper), t.verdict === "noroute" ? "none" : usd(t.exit), t.exit == null ? "unknown" : Math.round(t.exit / t.paper * 100) + "%", usd(t.liquidity), usd(t.volume), t.freeze == null ? "Unknown" : t.freeze ? "Yes" : "No", new Date(t.at).toLocaleTimeString()]) tr.append(el("td", v));
+  const status = el("td"); status.append(el("em", LABEL[t.verdict])); tr.append(status);
+  $("rows").append(tr);
+}
+
+function chart() {
+  const box = $("chart"); box.replaceChildren();
+  const pts = list.filter((t) => t.liquidity != null);
+  if (!list.length) return;
+  const W = Math.max(320, box.clientWidth - 16), H = W < 600 ? 360 : 460, L = 52, R = 16, T = 12, B = 44;
+  const FLOOR = 10, up = (v) => Math.ceil(Math.log10(Math.max(v, 1)) + 0.1);
+  const x1 = Math.max(5, up(Math.max(0, ...pts.map((t) => Number(t.liquidity)))));
+  const y0 = Math.min(2, Math.floor(Math.log10(Math.max(1, Math.min(...list.map((t) => t.paper))))));
+  const y1 = Math.max(4, up(Math.max(...list.map((t) => t.paper))));
+  const X = (v) => L + (Math.log10(Math.max(v, FLOOR)) - 1) / (x1 - 1) * (W - L - R);
+  const Y = (v) => H - B - (Math.log10(Math.max(v, 1)) - y0) / (y1 - y0) * (H - T - B);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Holding value against pool liquidity. The same figures are in the table above." });
+  const clip = svg("clipPath", { id: "plot" }); clip.append(svg("rect", { x: L, y: T, width: W - L - R, height: H - T - B })); s.append(clip);
+  const px = (e) => L + (e - 1) / (x1 - 1) * (W - L - R), py = (e) => H - B - (e - y0) / (y1 - y0) * (H - T - B);
+  s.append(svg("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "#13242a" }));
+  s.append(svg("path", { "clip-path": "url(#plot)", d: `M${px(-5)} ${py(-5)}L${px(15)} ${py(15)}L${px(-5)} ${py(15)}Z`, fill: "#2a1c21" }));
+  s.append(svg("path", { "clip-path": "url(#plot)", d: `M${px(-5)} ${py(-5)}L${px(15)} ${py(15)}`, stroke: "#8696a1", "stroke-dasharray": "4 4" }));
+  const short = (e) => e >= 6 ? `$${10 ** (e - 6)}M` : e >= 3 ? `$${10 ** (e - 3)}k` : `$${10 ** e}`;
+  for (let e = 1; e <= x1; e++) s.append(svg("path", { d: `M${px(e)} ${T}V${H - B}`, stroke: "#ffffff12" }), svg("text", { x: px(e), y: H - B + 16, "text-anchor": e === x1 ? "end" : "middle" }, e === 1 ? "≤$10" : short(e)));
+  for (let e = y0; e <= y1; e++) s.append(svg("path", { d: `M${L} ${py(e)}H${W - R}`, stroke: "#ffffff12" }), svg("text", { x: L - 8, y: py(e) + 4, "text-anchor": "end" }, short(e)));
+  s.append(svg("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, "Pool liquidity"));
+  s.append(svg("text", { x: L + 10, y: T + 20, fill: "#ff9b9f" }, "Holding larger than liquidity"));
+  s.append(svg("text", { x: W - R - 10, y: H - B - 12, "text-anchor": "end", fill: "#7fdcca" }, "Liquidity larger than holding"));
+  const used = [], dots = [];
+  for (const t of [...pts].sort((a, b) => b.paper - a.paper)) {
+    let cx = X(Number(t.liquidity)); const cy = Y(t.paper);
+    // Only points at the floor are spread sideways. Everything else sits exactly on its value.
+    const floor = Number(t.liquidity) < FLOOR;
+    if (floor) while (dots.some(([a, b]) => Math.abs(a - cx) < 13 && Math.abs(b - cy) < 13)) cx += 14;
+    dots.push([cx, cy]);
+    const c = svg("circle", { cx, cy, r: 6, fill: t.verdict === "noroute" ? "#101418" : COLOR[t.verdict], stroke: COLOR[t.verdict], "stroke-width": 2.5 });
+    c.append(svg("title", {}, `${t.symbol || "?"}: holding ${usd(t.paper)}, liquidity ${usd(t.liquidity)}, ${LABEL[t.verdict]}`)); s.append(c);
+    if (floor && pts.filter((p) => Number(p.liquidity) < FLOOR).length > 1) continue;
+    const name = (t.symbol || "?").slice(0, 12), w = name.length * 7;
+    for (const [dx, dy] of [[11, 4], [11, -9], [11, 17], [-11 - w, 4], [-w / 2, -12]]) {
+      const a = { x: cx + dx, y: cy + dy - 9, w, h: 11 };
+      if (a.x < L || a.x + w > W - R || used.some((b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) || dots.some(([p, q]) => p > a.x - 6 && p < a.x + w + 6 && q > a.y - 4 && q < a.y + 15)) continue;
+      used.push(a); s.append(svg("text", { x: cx + dx, y: cy + dy, fill: "#dfe5e8" }, name)); break;
+    }
+  }
+  const low = pts.filter((p) => Number(p.liquidity) < FLOOR);
+  if (low.length > 1) s.append(svg("text", { x: L + 4, y: Math.min(H - B - 8, Y(Math.min(...low.map((p) => p.paper))) + 24), fill: "#dfe5e8" }, `${low.length} tokens at $10 liquidity or less`));
+  box.append(s);
+  const missing = list.length - pts.length;
+  if (missing) box.append(el("p", `${missing} token(s) not plotted: liquidity unknown.`));
+}
+
+function show(e) {
+  if (e.type === "status" || e.type === "error") $("status").textContent = e.message;
+  if (e.type === "scope") {
+    expected = e.checking; $("result").hidden = !expected;
+    $("scope").textContent = `Top ${e.checking} of ${e.priced} tokens priced at $1 or more, ${e.found} found`;
+    $("status").textContent = expected ? "Requesting exit quotes, about 2 seconds per token" : "No tokens priced at $1 or more in this wallet.";
+    if (expected) totals();
+  }
+  if (e.type === "token") { list.push(e); row(e); totals(); chart(); $("status").textContent = `Checked ${list.length} of ${expected}. Totals are partial.`; }
+  if (e.type === "done" && expected) {
+    const u = list.filter((t) => t.verdict === "unknown").length;
+    $("status").textContent = `Complete, ${new Date(e.at).toLocaleString()}.` + (u ? ` ${u} unknown, left out of totals.` : "");
+  }
+}
+
+const SIZES = [1, 5, 10, 25, 50, 75, 100];
+let scanned = "", steps = new Map(), running, ladderDone = false;
+
+function sizer() {
+  const pct = SIZES[$("range").value], s = steps.get(pct);
+  $("rpct").textContent = pct + "%";
+  const share = (x) => x.status === "ok" ? x.exit / x.paper * 100 : null;
+  const quoted = (x) => !x ? "pending" : x.status === "ok" ? usd(x.exit) : x.status === "noroute" ? "no route" : "unknown";
+  const pc = (x) => x && share(x) != null ? share(x).toFixed(1) + "%" : "n/a";
+  const tokens = (x) => x?.amount == null ? "pending" : x.amount.toLocaleString("en-US", { maximumSignificantDigits: 6 });
+  $("samt").textContent = tokens(s); $("sexit").textContent = quoted(s); $("sshare").textContent = pc(s);
+  const fits = [...steps.values()].filter((x) => share(x) >= Number($("limit").value) && x.status === "ok").map((x) => x.pct);
+  const unsure = [...steps.values()].some((x) => x.status === "unknown");
+  $("sbest").textContent = fits.length ? Math.max(...fits) + "%" : !ladderDone ? "pending" : unsure ? "unclear" : "none";
+  $("srows").replaceChildren(...SIZES.map((p) => {
+    const x = steps.get(p), tr = el("tr", null, p === pct ? "sel" : "");
+    for (const v of [p + "%", tokens(x), x?.paper == null ? "pending" : usd(x.paper), quoted(x), pc(x)]) tr.append(el("td", v));
+    return tr;
+  }));
+}
+
+async function sizes(t) {
+  running?.abort(); const me = running = new AbortController();
+  steps = new Map(); ladderDone = false;
+  $("sizer").hidden = false; $("stitle").textContent = `Sell sizes for ${t.symbol || t.mint.slice(0, 4)}`;
+  $("snote").textContent = "Requesting 7 quotes, about 15 seconds.";
+  $("swap").href = `https://jup.ag/swap?sell=${encodeURIComponent(t.mint)}&buy=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`;
+  $("range").value = 6; sizer(); $("stitle").focus({ preventScroll: true }); $("sizer").scrollIntoView({ block: "start" });
+  try {
+    await stream(`/api/sizes?wallet=${encodeURIComponent(scanned)}&mint=${encodeURIComponent(t.mint)}`, me.signal, (e) => {
+      if (me !== running) return;
+      if (e.type === "size") { steps.set(e.pct, e); $("snote").textContent = `Quoted ${steps.size} of 7 sizes.`; }
+      if (e.type === "error") $("snote").textContent = e.message;
+      if (e.type === "done") {
+        ladderDone = true;
+        const none = [...steps.values()].every((x) => x.status === "noroute");
+        $("snote").textContent = none ? "No tested size returned a quote, down to 1% of the balance." : `Quoted at ${new Date().toLocaleTimeString()}. The slider moves between tested sizes only.`;
+      }
+      sizer();
+    });
+  } catch { if (me === running) $("snote").textContent = "The size check was cut off. Try again."; }
+}
+
+// Read a line-per-event response. Throws if it ends without saying it finished.
+async function stream(url, signal, onEvent) {
+  const res = await fetch(url, { signal });
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "", finished = false;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (buf + value).split("\n"); buf = lines.pop();
+    for (const l of lines) { const e = JSON.parse(l); if (e.type === "done" || e.type === "error") finished = true; onEvent(e); }
+  }
+  if (!finished) throw new Error("cut off");
+}
+$("range").addEventListener("input", sizer); $("limit").addEventListener("change", sizer);
+
+addEventListener("resize", () => { if (list.length) chart(); });
+$("f").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("go").disabled = true; $("result").hidden = true; $("empty").hidden = true; document.querySelector("header").append($("f")); $("status").hidden = false; list = []; expected = 0;
+  $("rows").replaceChildren(); $("chart").replaceChildren(); $("status").textContent = "Starting";
+  running?.abort(); running = null; $("sizer").hidden = true;
+  scanned = $("w").value.trim();
+  try { await stream("/api/scan?wallet=" + encodeURIComponent(scanned), undefined, show); }
+  catch { $("status").textContent = "The scan was cut off. Totals are incomplete."; }
+  $("go").disabled = false;
+});
+</script></body></html>

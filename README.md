@@ -1,0 +1,88 @@
+<img src="public/brand/ebbmark-mark.svg" width="64" alt="">
+
+# Ebbmark
+
+Check what a Solana wallet's tokens are quoted to sell for, next to their paper value and the pool data behind it.
+
+Built for Long Tail, the Coingecko API x Superteam Solana hackathon (Trading and Financial Markets track). Started during the build window, December 2026.
+
+## The problem
+
+A wallet balance multiplies each token by its last price. That price can come from a pool far too small to buy what you hold. Ebbmark is for someone holding thinly traded Solana tokens who wants to check before selling.
+
+## Screenshots
+
+From live runs on 3 December 2026. Figures change between runs.
+
+![Scan results: paper value, quoted exit and evidence per token](docs/scan-results.png)
+![Sell sizes: quotes from 1% to 100% of one holding](docs/sell-sizes.png)
+![A holding with no route at any tested size](docs/no-route-sizes.png)
+
+## Run it
+
+You need Node 20.6 or newer and a CoinGecko API key with onchain endpoint access. There are no packages to install.
+
+```bash
+git clone https://github.com/topmember-build/ebbmark.git
+cd ebbmark
+cp .env.example .env      # Windows: copy .env.example .env
+# add your COINGECKO_API_KEY to .env
+npm run dev
+```
+
+Open http://localhost:3000 and paste any Solana wallet address. A scan takes about 30 seconds without a Jupiter key.
+
+To deploy, set the variables in your host's dashboard, set `HOST=0.0.0.0`, and run `npm start`.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  B[Browser: scan, table, chart, sell sizes] <-->|streamed results| S[Ebbmark server: keeps keys, queues quotes]
+  S -->|balances, freeze authority| R[Solana RPC]
+  S -->|prices, liquidity, 24h volume| C[Coingecko API]
+  S -->|sell quotes into USDC| J[Jupiter]
+```
+
+## How Coingecko API is used
+
+| Endpoint (under `/api/v3/onchain`) | Used for |
+| --- | --- |
+| `/simple/networks/solana/token_price/{addresses}` | Paper value of every token, and which 10 to check |
+| `/networks/solana/tokens/multi/{addresses}` | Symbol, liquidity and 24h volume shown with each verdict and plotted in the chart |
+
+## How Solana is used
+
+- `getTokenAccountsByOwner` reads balances from the SPL Token and Token-2022 programs.
+- `getMultipleAccounts` reads each mint's freeze authority.
+- Exit quotes for each holding come from Jupiter, a Solana swap aggregator.
+
+Ebbmark is read-only. It never connects a wallet, signs or sends a transaction.
+
+## Verdicts
+
+| Verdict | Rule |
+| --- | --- |
+| Sellable | Quote is at least 90% of paper value |
+| At a loss | There is a quote below 90% of paper value |
+| No route | Jupiter returned no quote for the full balance |
+| Unknown | A check failed; left out of totals |
+
+Before any verdict, a control quote for 0.1 SOL confirms Jupiter is answering.
+
+**Sell sizes** quotes 1, 5, 10, 25, 50, 75 and 100% of one holding, and shows the largest tested size that keeps a chosen share of paper value. Nothing is interpolated.
+
+## Limits
+
+- Top 10 tokens priced at $1 or more. SOL, USDC and zero-decimal tokens are not counted.
+- Each token is quoted as if sold alone, into USDC. A quote is not a guaranteed sale.
+- "No route" describes Jupiter's answer at that time, not every venue.
+- Not financial advice.
+
+## Data
+
+[Data by Coingecko API](https://www.coingecko.com/en/api)
+
+## License
+
+[MIT](LICENSE), Topmember-build. Data from third-party APIs remains subject to their terms.
