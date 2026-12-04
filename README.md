@@ -32,7 +32,7 @@ npm run dev
 
 Open http://localhost:3000 and paste any Solana wallet address. A scan takes about 30 seconds without a Jupiter key.
 
-To deploy, set the variables in your host's dashboard, set `HOST=0.0.0.0`, and run `npm start`.
+To deploy on Vercel, import the repository, set the variables in the project settings and deploy; `api/` and `vercel.json` handle the rest. On a host that runs a long-lived server, set `HOST=0.0.0.0` and run `npm start`.
 
 ## Architecture
 
