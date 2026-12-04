@@ -6,6 +6,8 @@ Check what a Solana wallet's tokens are quoted to sell for, next to their paper 
 
 Built for Long Tail, the Coingecko API x Superteam Solana hackathon (Trading and Financial Markets track). Started during the build window, December 2026.
 
+**Live app:** https://ebbmark-online.vercel.app/
+
 ## The problem
 
 A wallet balance multiplies each token by its last price. That price can come from a pool far too small to buy what you hold. Ebbmark is for someone holding thinly traded Solana tokens who wants to check before selling.
