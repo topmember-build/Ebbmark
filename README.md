@@ -7,7 +7,7 @@ Check what a Solana wallet's tokens are quoted to sell for, next to their paper 
 Built for Long Tail, the Coingecko API x Superteam Solana hackathon (Trading and Financial Markets track). Started during the build window, December 2026.
 
 **Live app:** https://ebbmark-online.vercel.app/
-**Demo video:**(https://youtu.be/hKtuXdngwYA)
+**Demo video:** https://youtu.be/hKtuXdngwYA
 
 ## The problem
 
