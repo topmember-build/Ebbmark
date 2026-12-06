@@ -1,10 +1,11 @@
-// The exit-value logic from the proof script, emitting events as results arrive.
+// Network calls and the scan itself, emitting events as results arrive.
+import { verdictFor, confirmedQuote, reasons, mainPool, describePool } from "./logic.mjs";
+
 const RPC = process.env.SOLANA_RPC || "https://api.mainnet-beta.solana.com";
 const CG = "https://pro-api.coingecko.com/api/v3/onchain";
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"];
-const SELLABLE = 0.9;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function json(url, opts = {}) {
@@ -73,6 +74,8 @@ async function evidence(mints) {
   return info;
 }
 
+const control = () => quote(SOL, 100000000);
+
 export async function scan(wallet, send, signal) {
   send({ type: "status", message: "Reading the wallet on Solana" });
   const tokens = await balances(wallet);
@@ -91,19 +94,15 @@ export async function scan(wallet, send, signal) {
   send({ type: "scope", found: tokens.length, priced: ranked.length, checking: top.length, paper: top.reduce((s, t) => s + t.paper, 0) });
   if (top.length) {
     // Control quote: if SOL cannot be quoted, no token may be reported as having no route.
-    if (!(await quote(SOL, 100000000))) throw new Error("control quote failed");
+    if (!(await control())) throw new Error("control quote failed");
   }
   for (const t of top) {
     if (signal.aborted) return;
-    let exit = null, verdict = "unknown";
-    try {
-      const value = await quote(t.mint, t.raw);
-      if (value > 0) { exit = value; verdict = value / t.paper >= SELLABLE ? "sellable" : "loss"; }
-    } catch (e) {
-      if (e.message.includes("Failed to get quotes")) { exit = 0; verdict = "noroute"; }
-      else console.error("quote:", e.message);
-    }
-    send({ type: "token", mint: t.mint, paper: t.paper, exit, verdict, ...why[t.mint], at: new Date().toISOString() });
+    const q = await confirmedQuote(() => quote(t.mint, t.raw), control);
+    const exit = q.status === "ok" ? q.exit : q.status === "noroute" ? 0 : null;
+    const verdict = q.status === "ok" ? verdictFor(q.exit, t.paper) : q.status;
+    const facts = why[t.mint];
+    send({ type: "token", mint: t.mint, paper: t.paper, exit, verdict, ...facts, reasons: reasons({ paper: t.paper, ...facts }), at: new Date().toISOString() });
   }
   send({ type: "done", at: new Date().toISOString() });
 }
@@ -122,20 +121,27 @@ export async function ladder(wallet, mint, send, signal) {
   const data = await cg(`/simple/networks/solana/token_price/${mint}`);
   const price = Number(data.data?.attributes?.token_prices?.[mint] || 0);
   if (!price) return send({ type: "error", message: "CoinGecko has no current price for that token." });
-  if (!(await quote(SOL, 100000000))) throw new Error("control quote failed");
+  if (!(await control())) throw new Error("control quote failed");
   for (const pct of SIZES) {
     if (signal.aborted) return;
     const part = (raw * BigInt(pct)) / 100n;
     if (!part) { send({ type: "size", pct, status: "unknown" }); continue; }
     const amount = Number(part) / 10 ** decimals;
     const e = { type: "size", pct, amount, paper: amount * price, at: new Date().toISOString() };
-    try {
-      const exit = await quote(mint, part);
-      Object.assign(e, exit > 0 ? { status: "ok", exit } : { status: "unknown" });
-    } catch (err) {
-      e.status = err.message.includes("Failed to get quotes") ? "noroute" : "unknown";
-    }
+    Object.assign(e, await confirmedQuote(() => quote(mint, part), control));
     send(e);
   }
   send({ type: "done" });
+}
+
+// The token's largest pool and its recent trading, both from CoinGecko.
+export async function pool(mint, send) {
+  const found = await cg(`/networks/solana/tokens/${mint}/pools`);
+  const main = mainPool(found.data || []);
+  if (!main) return send({ type: "error", message: "CoinGecko lists no pool for this token." });
+  const history = await cg(`/networks/solana/pools/${main.attributes.address}/ohlcv/day?limit=30&currency=usd&token=${mint}`)
+    .then((o) => o.data.attributes.ohlcv_list)
+    .catch((e) => { console.error("pool history:", e.message); return null; });
+  send({ type: "pool", pools: found.data.length, ...describePool(main, history) });
+  send({ type: "done", partial: !history });
 }

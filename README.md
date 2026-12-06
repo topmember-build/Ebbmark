@@ -6,6 +6,9 @@ Check what a Solana wallet's tokens are quoted to sell for, next to their paper 
 
 Built for Long Tail, the Coingecko API x Superteam Solana hackathon (Trading and Financial Markets track). Started during the build window, December 2026.
 
+**Live app:** https://ebbmark-online.vercel.app/
+**Demo video:** https://youtu.be/hKtuXdngwYA
+
 ## The problem
 
 A wallet balance multiplies each token by its last price. That price can come from a pool far too small to buy what you hold. Ebbmark is for someone holding thinly traded Solana tokens who wants to check before selling.
@@ -30,7 +33,9 @@ cp .env.example .env      # Windows: copy .env.example .env
 npm run dev
 ```
 
-Open http://localhost:3000 and paste any Solana wallet address. A scan takes about 30 seconds without a Jupiter key.
+Open http://localhost:3000 and paste any Solana wallet address. A scan can take a minute or so, longer when many tokens have no route. Run the tests with `npm test`.
+
+Set `EXAMPLE_WALLET` to a wallet you are happy to show publicly to add a "Try an example wallet" button.
 
 To deploy on Vercel, import the repository, set the variables in the project settings and deploy; `api/` and `vercel.json` handle the rest. On a host that runs a long-lived server, set `HOST=0.0.0.0` and run `npm start`.
 
@@ -49,7 +54,9 @@ flowchart TD
 | Endpoint (under `/api/v3/onchain`) | Used for |
 | --- | --- |
 | `/simple/networks/solana/token_price/{addresses}` | Paper value of every token, and which 10 to check |
-| `/networks/solana/tokens/multi/{addresses}` | Symbol, liquidity and 24h volume shown with each verdict and plotted in the chart |
+| `/networks/solana/tokens/multi/{addresses}` | Symbol, liquidity and 24h volume shown with each verdict, turned into plain-language reasons and plotted in the chart |
+| `/networks/solana/tokens/{address}/pools` | The main pool behind a token: liquidity, age, 24h buys, sells, buyers and sellers |
+| `/networks/solana/pools/{pool}/ohlcv/day` | 30 days of trading in that pool |
 
 ## How Solana is used
 
@@ -65,7 +72,7 @@ Ebbmark is read-only. It never connects a wallet, signs or sends a transaction.
 | --- | --- |
 | Sellable | Quote is at least 90% of paper value |
 | At a loss | There is a quote below 90% of paper value |
-| No route | Jupiter returned no quote for the full balance |
+| No route | Jupiter twice returned no quote for the full balance, and a SOL control quote still worked afterwards |
 | Unknown | A check failed; left out of totals |
 
 Before any verdict, a control quote for 0.1 SOL confirms Jupiter is answering.
@@ -74,6 +81,7 @@ Before any verdict, a control quote for 0.1 SOL confirms Jupiter is answering.
 
 ## Limits
 
+- Complete results are replayed for one minute, with their original times. Each visitor gets 8 uncached checks a minute. Both limits are held per running copy of the server.
 - Top 10 tokens priced at $1 or more. SOL, USDC and zero-decimal tokens are not counted.
 - Each token is quoted as if sold alone, into USDC. A quote is not a guaranteed sale.
 - "No route" describes Jupiter's answer at that time, not every venue.

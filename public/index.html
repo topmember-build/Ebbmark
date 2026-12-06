@@ -31,6 +31,9 @@ figure{border-left:1px solid var(--line);padding:32px 24px;min-width:0}figcaptio
 #sizer{border-bottom:1px solid var(--line)}#sizer>p{padding:4px 24px 12px;color:var(--mute)}#sizer p a{color:var(--text)}
 .ctl{display:flex;flex-wrap:wrap;gap:16px 48px;padding:8px 24px 18px;border-bottom:1px solid var(--line)}.ctl label{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:var(--mute)}
 .ctl input{flex:0 0 260px;max-width:60vw;padding:0;border:0;accent-color:var(--ok)}select{background:var(--bg);color:var(--text);border:1px solid #3a454f;padding:7px;font:inherit}output{color:var(--text);min-width:4ch}
+tr.why td{text-align:left;white-space:normal;padding:0 24px 10px;color:var(--mute);font-size:12px;position:static}tbody tr:has(+tr.why) td{border-bottom:0}
+#days{display:flex;align-items:flex-end;gap:3px;height:64px;margin:14px 24px 4px}#days i{flex:1;background:var(--ok);min-height:2px;opacity:.75}#pool{border-top:1px solid var(--line)}#pool p{padding:4px 24px 12px;color:var(--mute)}
+#try{margin-top:12px;background:none;color:var(--text);border-color:#3a454f}
 #srows tr.sel td{background:#1b242b}
 footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:var(--mute);font-size:12px}footer a{color:var(--text)}
 @media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}figure{border-left:0;border-top:1px solid var(--line)}}
@@ -44,7 +47,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:
     <div>
       <h1>Check what a Solana wallet’s tokens are quoted to sell for</h1>
       <p>A wallet balance multiplies each token by its last price. That price can come from a pool far too small to buy what you hold. Ebbmark puts the balance next to a live sell quote and the pool data behind it.</p>
-      <div id="slot"><form id="f"><input id="w" placeholder="Solana wallet address" autocomplete="off" spellcheck="false" aria-label="Solana wallet address"><button id="go">Check wallet</button></form><p class="hint">Takes about 30 seconds. Read-only: no wallet connection or signature.</p></div>
+      <div id="slot"><form id="f"><input id="w" placeholder="Solana wallet address" autocomplete="off" spellcheck="false" aria-label="Solana wallet address"><button id="go">Check wallet</button></form><p class="hint">Takes up to a minute or so. Read-only: no wallet connection or signature.</p><button id="try" type="button" hidden>Try an example wallet</button></div>
     </div>
     <figure>
       <figcaption>From a real scan on 3 December 2026, 22:37 WAT. Top 10 tokens in one wallet.</figcaption>
@@ -66,13 +69,14 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:
   <dl>
     <div><dt>Your balances</dt><dd>Token accounts and each mint’s freeze authority, read from Solana.</dd></div>
     <div><dt>Paper value and pools</dt><dd>Price, liquidity and 24-hour volume from CoinGecko API.</dd></div>
+    <div><dt>Freeze authority</dt><dd>If a mint has one, whoever holds it can freeze your token account, which stops you moving or selling those tokens. Some regulated tokens keep it on purpose.</dd></div>
     <div><dt>Exit quote</dt><dd>What Jupiter quotes for selling each full balance into USDC.</dd></div>
   </dl>
   <h2>How to read a result</h2>
   <dl>
     <div class="sellable"><dt><em>Sellable</em></dt><dd>The quote is at least 90% of paper value.</dd></div>
     <div class="loss"><dt><em>At a loss</em></dt><dd>There is a quote, but it is below 90% of paper value.</dd></div>
-    <div class="noroute"><dt><em>No route</em></dt><dd>Jupiter returned no quote for the full balance. A smaller amount or another venue may differ.</dd></div>
+    <div class="noroute"><dt><em>No route</em></dt><dd>Jupiter twice returned no quote for the full balance while still quoting SOL. A smaller amount or another venue may differ.</dd></div>
     <div class="unknown"><dt><em>Unknown</em></dt><dd>A check failed, so the token is left out of the totals.</dd></div>
   </dl>
 </div>
@@ -90,6 +94,12 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:
     </div>
     <div class="k"><div>Tokens sold<b id="samt"></b></div><div>Quoted USDC<b id="sexit"></b></div><div>Share of paper value<b id="sshare"></b></div><div>Largest tested size within limit<b id="sbest"></b></div></div>
     <div class="scroll"><table><thead><tr><th>Size</th><th>Tokens</th><th>Paper</th><th>Quoted USDC</th><th>Share</th></tr></thead><tbody id="srows"></tbody></table></div>
+    <section id="pool" aria-labelledby="ptitle">
+      <h2 id="ptitle">Main pool and recent trading</h2>
+      <p id="pnote" role="status"></p>
+      <div id="pstats" hidden><div class="k"><div>Pool liquidity<b id="pliq"></b></div><div>Pool age<b id="page"></b></div><div>Buys and sells, 24h<b id="ptx"></b></div><div>Days with trades, last 30<b id="pdays"></b></div></div>
+      <div id="days" role="img"></div><p id="pmore"></p></div>
+    </section>
     <p><a id="swap" target="_blank" rel="noopener">Open this pair on Jupiter</a>. Ebbmark never signs or sends a transaction. Quotes change, so check the amount and figures there.</p>
   </section>
   <h2>Holding size against pool liquidity</h2>
@@ -129,6 +139,37 @@ function row(t) {
   for (const v of [usd(t.paper), t.verdict === "noroute" ? "none" : usd(t.exit), t.exit == null ? "unknown" : Math.round(t.exit / t.paper * 100) + "%", usd(t.liquidity), usd(t.volume), t.freeze == null ? "Unknown" : t.freeze ? "Yes" : "No", new Date(t.at).toLocaleTimeString()]) tr.append(el("td", v));
   const status = el("td"); status.append(el("em", LABEL[t.verdict])); tr.append(status);
   $("rows").append(tr);
+  if (t.reasons?.length) {
+    const why = el("tr", null, "why"), cell = el("td", t.reasons.join(". ") + "."); cell.colSpan = 9; why.append(cell); $("rows").append(why);
+  }
+}
+
+async function poolInfo(t, me) {
+  $("pstats").hidden = true; $("pnote").textContent = "Asking CoinGecko for the pool";
+  try {
+    await stream(`/api/pool?mint=${encodeURIComponent(t.mint)}`, me.signal, (e) => {
+      if (me !== running) return;
+      if (e.type === "error") $("pnote").textContent = e.message;
+      if (e.type !== "pool") return;
+      $("pstats").hidden = false;
+      $("pnote").textContent = `${e.name}: the largest by liquidity of ${e.pools} pool(s) CoinGecko returned.`;
+      $("pliq").textContent = usd(e.liquidity);
+      $("page").textContent = e.ageDays == null ? "unknown" : e.ageDays === 1 ? "1 day" : `${e.ageDays.toLocaleString("en-US")} days`;
+      $("ptx").textContent = e.buys == null ? "unknown" : `${e.buys.toLocaleString("en-US")} / ${e.sells.toLocaleString("en-US")}`;
+      $("pdays").textContent = e.days ? e.days.length : "unknown";
+      const top = Math.max(0, ...(e.days || []).map((d) => d.volume)), today = Math.floor(Date.now() / 86400000);
+      // One slot per day, so gaps in trading stay visible.
+      $("days").replaceChildren(...Array.from({ length: 30 }, (_, i) => {
+        const d = e.days?.find((x) => Math.floor(x.ts / 86400) === today - 29 + i), bar = el("i");
+        bar.style.height = d && top ? Math.max(3, d.volume / top * 100) + "%" : "0"; if (!d) bar.style.background = "var(--line)";
+        bar.title = new Date((today - 29 + i) * 86400000).toLocaleDateString() + ": " + (d ? usd(d.volume) + " traded" : "no trades reported"); return bar;
+      }));
+      $("days").hidden = !e.days; $("days").setAttribute("aria-label", "Daily trading volume in the main pool over 30 days");
+      $("pmore").textContent = (e.days ? "Daily volume in this pool, oldest to newest. " : "Daily history unavailable. ")
+        + (e.buyers == null ? "" : `${e.buyers.toLocaleString("en-US")} buyers and ${e.sellers.toLocaleString("en-US")} sellers in 24h. `)
+        + (e.change == null ? "" : `Price change in 24h: ${e.change}%.`);
+    });
+  } catch { if (me === running) $("pnote").textContent = "Pool data is unavailable right now."; }
 }
 
 function chart() {
@@ -183,7 +224,7 @@ function show(e) {
   if (e.type === "scope") {
     expected = e.checking; $("result").hidden = !expected;
     $("scope").textContent = `Top ${e.checking} of ${e.priced} tokens priced at $1 or more, ${e.found} found`;
-    $("status").textContent = expected ? "Requesting exit quotes, about 2 seconds per token" : "No tokens priced at $1 or more in this wallet.";
+    $("status").textContent = expected ? "Requesting exit quotes, a few seconds per token" : "No tokens priced at $1 or more in this wallet.";
     if (expected) totals();
   }
   if (e.type === "token") { list.push(e); row(e); totals(); chart(); $("status").textContent = `Checked ${list.length} of ${expected}. Totals are partial.`; }
@@ -218,9 +259,10 @@ async function sizes(t) {
   running?.abort(); const me = running = new AbortController();
   steps = new Map(); ladderDone = false;
   $("sizer").hidden = false; $("stitle").textContent = `Sell sizes for ${t.symbol || t.mint.slice(0, 4)}`;
-  $("snote").textContent = "Requesting 7 quotes, about 15 seconds.";
+  $("snote").textContent = "Requesting 7 quotes. Sizes without a route are checked twice, so this can take up to a minute.";
   $("swap").href = `https://jup.ag/swap?sell=${encodeURIComponent(t.mint)}&buy=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`;
   $("range").value = 6; sizer(); $("stitle").focus({ preventScroll: true }); $("sizer").scrollIntoView({ block: "start" });
+  poolInfo(t, me);
   try {
     await stream(`/api/sizes?wallet=${encodeURIComponent(scanned)}&mint=${encodeURIComponent(t.mint)}`, me.signal, (e) => {
       if (me !== running) return;
@@ -249,6 +291,11 @@ async function stream(url, signal, onEvent) {
   }
   if (!finished) throw new Error("cut off");
 }
+fetch("/api/example").then((r) => r.json()).then(({ wallet }) => {
+  if (!wallet) return;
+  $("try").hidden = false;
+  $("try").addEventListener("click", () => { $("w").value = wallet; $("f").requestSubmit(); });
+}).catch(() => {});
 $("range").addEventListener("input", sizer); $("limit").addEventListener("change", sizer);
 
 addEventListener("resize", () => { if (list.length) chart(); });
