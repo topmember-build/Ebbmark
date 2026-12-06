@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ebbmark snapshot study</title><link rel="icon" href="/brand/ebbmark-mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root{--bg:#101418;--line:#262e35;--text:#dfe5e8;--mute:#8696a1;--ok:#3ecfb2;--loss:#e0a53a;--none:#ff7d82}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font:15px/1.6 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;padding:0 24px 48px;border-inline:1px solid var(--line);min-height:100vh}
+header{padding:16px 0;border-bottom:1px solid var(--line)}header img{height:28px}header a{float:right;color:var(--mute);font-size:13px;margin-top:4px}
+h1{font-size:30px;line-height:1.25;font-weight:500;color:#fff;margin:40px 0 12px;max-width:26ch}h2{font-size:16px;font-weight:500;margin:36px 0 8px}
+p{color:var(--mute);max-width:70ch;margin-bottom:8px}.lead{color:var(--text);font-size:17px}
+.k{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin:24px 0}.k div{padding:14px 18px;border-right:1px solid var(--line);color:var(--mute);font-size:13px}.k div:last-child{border:0}.k b{display:block;color:#fff;font-size:26px;font-weight:500}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}.cmp div{border:1px solid var(--line);padding:14px 18px;color:var(--mute);font-size:13px}.cmp b{display:block;color:#fff;font-size:26px;font-weight:500}
+.row{display:grid;grid-template-columns:44px 1fr 56px;gap:12px;align-items:center;font-size:12px;color:var(--mute);margin:4px 0}.track{height:12px;background:#2a1c21}.track i{display:block;height:100%;background:var(--ok)}
+ul{color:var(--mute);margin:0 0 8px 20px;max-width:70ch}li{margin:4px 0}a{color:var(--text)}footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}
+@media(max-width:720px){main{padding:0 16px 40px}.k{grid-template-columns:1fr 1fr}.k div{border-bottom:1px solid var(--line)}.cmp{grid-template-columns:1fr}h1{font-size:24px}}
+</style></head><body><main>
+<header><img src="/brand/ebbmark-logo-on-dark.svg" alt="Ebbmark"><a href="/">Check a wallet</a></header>
+<div id="none" hidden><h1>No study has been published yet</h1><p>Run <code>npm run study</code> and publish <code>public/study.json</code>.</p></div>
+<div id="out" hidden>
+<h1 id="head"></h1>
+<p class="lead" id="lead"></p>
+<p id="skew" hidden></p>
+<div class="k"><div>Wallets scanned<b id="kw"></b></div><div>Positions checked<b id="kp"></b></div><div>Quoted share of paper value<b id="kq"></b></div><div>Positions with no route<b id="kn"></b></div></div>
+<h2>Does holding size against pool liquidity explain it?</h2>
+<p id="cmpnote"></p>
+<div class="cmp"><div>Holding larger than the pool's liquidity<b id="ca"></b><span id="cax"></span></div><div>Holding within the pool's liquidity<b id="cb"></b><span id="cbx"></span></div></div>
+<h2>Share of paper value quoted, by wallet</h2>
+<p>Each bar is one wallet's top positions. Wallets are anonymous labels, sorted from highest to lowest.</p>
+<div id="bars"></div>
+<h2>How the sample was chosen</h2>
+<ul id="method"></ul>
+<h2>Limits</h2>
+<ul>
+<li>This is one snapshot of large holders of trending tokens. It is not a study of typical wallets or of the whole market.</li>
+<li>Large holders of thin tokens are more likely to hold positions bigger than the pool, so these figures lean towards unsellable positions.</li>
+<li>Each position is quoted as if sold alone, into USDC, and quotes change. A missing route describes Jupiter's answer at that time.</li>
+<li>Small samples move a lot. Treat counts, not percentages, as the finding.</li>
+</ul>
+</div>
+<footer><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a>. Exit quotes by Jupiter. Wallet addresses are not published. Not financial advice. The script that produced this is <code>study.mjs</code> in the repository.</footer>
+</main><script type="module">
+const $ = (id) => document.getElementById(id);
+const usd = (v) => "$" + Math.round(v).toLocaleString("en-US");
+const p1 = (v) => (v == null ? "n/a" : v > 0 && v < 0.1 ? "<0.1%" : v.toFixed(1) + "%");
+const li = (t) => { const n = document.createElement("li"); n.textContent = t; return n; };
+try {
+  const r = await fetch("/study.json"); if (!r.ok) throw 0; const s = await r.json();
+  const when = new Date(s.generatedAt);
+  const a = s.liquidity.holdingLargerThanPool, b = s.liquidity.holdingWithinPool, top = s.value.largest || [];
+  $("head").textContent = a.n && b.n
+    ? `Positions bigger than their pool had no route ${a.noRoute} of ${a.n} times. Positions within it, ${b.noRoute} of ${b.n}`
+    : `Across ${s.wallets.withPricedTokens} large holders of trending Solana tokens, ${p1(s.value.medianWalletSharePct)} of paper value was quoted for the typical wallet`;
+  $("lead").textContent = `${s.wallets.withPricedTokens} large holders of trending Solana tokens, ${s.positions.checked} positions checked. The typical wallet was quoted ${p1(s.value.medianWalletSharePct)} of its paper value. Snapshot taken ${when.toUTCString()}.`;
+  const topShare = top.reduce((x, t) => x + (t.pctOfPaper || 0), 0);
+  if (top.length && topShare > 50) {
+    $("skew").hidden = false;
+    $("skew").textContent = `Weighted by value, ${p1(s.value.quotedSharePct)} was quoted (${usd(s.value.exit)} of ${usd(s.value.paper)} on paper). That total is dominated by ${top.length === 1 ? "1 position, which makes" : top.length + " positions, which make"} up ${p1(topShare)} of paper value: ` +
+      top.map((t) => `${t.symbol || "unnamed"} (${usd(t.paper)} on paper, ${t.liquidity == null ? "liquidity unknown" : usd(t.liquidity) + " pool liquidity"}, ${t.verdict === "noroute" ? "no route" : t.verdict === "loss" ? "quoted below 90%" : "sellable"})`).join("; ") +
+      `. Reported prices for very large positions can be unreliable, so the typical wallet and the counts are the more reliable findings.`;
+  }
+  $("kw").textContent = s.wallets.scanned; $("kp").textContent = s.positions.checked; $("kq").textContent = p1(s.value.quotedSharePct);
+  $("kn").textContent = `${s.positions.noroute} of ${s.positions.checked}`;
+  $("cmpnote").textContent = `Of ${s.liquidity.positionsWithLiquidity} positions with a reported pool liquidity, how many had no route:`;
+  $("ca").textContent = `${a.noRoute} of ${a.n}`; $("cax").textContent = a.n ? ` (${p1(a.noRoute / a.n * 100)})` : "";
+  $("cb").textContent = `${b.noRoute} of ${b.n}`; $("cbx").textContent = b.n ? ` (${p1(b.noRoute / b.n * 100)})` : "";
+  for (const w of [...s.perWallet].sort((x, y) => y.exit / y.paper - x.exit / x.paper)) {
+    const share = w.paper ? w.exit / w.paper * 100 : 0, row = document.createElement("div"); row.className = "row";
+    const id = document.createElement("span"); id.textContent = w.id; const track = document.createElement("div"); track.className = "track";
+    const bar = document.createElement("i"); bar.style.width = Math.max(0.5, share) + "%"; track.append(bar); track.title = `${w.id}: ${usd(w.exit)} quoted of ${usd(w.paper)}, ${w.noRoute} of ${w.positions} positions without a route`;
+    const v = document.createElement("span"); v.textContent = p1(share); row.append(id, track, v); $("bars").append(row);
+  }
+  $("method").replaceChildren(
+    li(`Seed tokens: the non-SOL, non-stablecoin token in each of CoinGecko's trending Solana pools at the time (${s.seedTokens.join(", ")}).`),
+    li("Wallets: the top holders of each seed token, taken rank by rank across tokens, skipping holders CoinGecko labels and any address that is not a plain wallet account."),
+    li(`Requested ${s.wallets.requested} wallets, scanned ${s.wallets.scanned}${s.wallets.failed ? `, ${s.wallets.failed} could not be scanned` : ""}. ${s.wallets.withPricedTokens} had at least one position priced at $1 or more.`),
+    li(`Each wallet's top 10 positions priced at $1 or more were checked with the same rules as the Ebbmark scan.${s.positions.unknownLeftOut ? ` ${s.positions.unknownLeftOut} position(s) could not be checked and are left out.` : ""}`),
+  );
+  $("out").hidden = false;
+} catch { $("none").hidden = false; }
+</script></body></html>

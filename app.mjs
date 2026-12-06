@@ -20,6 +20,14 @@ export default async function handler(req, res) {
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     return res.end(await readFile(new URL("./public/index.html", import.meta.url)));
   }
+  const files = { "/findings.mjs": "text/javascript; charset=utf-8", "/study.html": "text/html; charset=utf-8", "/study.json": "application/json" };
+  if (files[url.pathname]) {
+    try {
+      const file = await readFile(new URL("./public" + url.pathname, import.meta.url));
+      res.writeHead(200, { "content-type": files[url.pathname] });
+      return res.end(file);
+    } catch { res.writeHead(404); return res.end("Not found"); }
+  }
   if (/^\/brand\/ebbmark-[a-z-]+\.svg$/.test(url.pathname)) {
     try {
       const file = await readFile(new URL("./public" + url.pathname, import.meta.url));

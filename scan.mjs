@@ -14,8 +14,8 @@ async function json(url, opts = {}) {
   if (!res.ok) throw Object.assign(new Error(`${res.status} ${body.error?.message || body.error || ""}`), { status: res.status });
   return body;
 }
-const cg = (path) => json(CG + path, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_API_KEY } });
-async function rpc(method, params) {
+export const cg = (path) => json(CG + path, { headers: { "x-cg-pro-api-key": process.env.COINGECKO_API_KEY } });
+export async function rpc(method, params) {
   const out = await json(RPC, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),

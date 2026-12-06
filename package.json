@@ -1,2 +1,2 @@
 { "name": "ebbmark", "version": "0.1.0", "license": "MIT", "type": "module", "engines": { "node": ">=20.6" },
-  "scripts": { "dev": "node --env-file=.env server.mjs", "start": "node server.mjs", "test": "node --test" } }
+  "scripts": { "dev": "node --env-file=.env server.mjs", "start": "node server.mjs", "test": "node --test", "study": "node --env-file=.env study.mjs" } }

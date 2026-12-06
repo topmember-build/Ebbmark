@@ -39,6 +39,18 @@ Set `EXAMPLE_WALLET` to a wallet you are happy to show publicly to add a "Try an
 
 To deploy on Vercel, import the repository, set the variables in the project settings and deploy; `api/` and `vercel.json` handle the rest. On a host that runs a long-lived server, set `HOST=0.0.0.0` and run `npm start`.
 
+## What the data shows
+
+In one real test run on 3 December 2026, a wallet's top 10 priced tokens were worth $240,314 on paper and were quoted at $17,415 to sell, 7.2% of paper value. Seven of the ten had no Jupiter route. The largest holding, $154,242 on paper, sat on $118 of pool liquidity and had no quote at any size down to 1%. These are figures from one wallet at one moment, not a market-wide study.
+
+Every scan writes its own findings in plain language from the numbers it gets back. Results can be shared as a link, copied as a short summary, or downloaded as a CSV. A shared link contains the wallet address and runs a fresh scan.
+
+## Snapshot study
+
+`npm run study` runs a reproducible snapshot: it takes the tokens in CoinGecko's trending Solana pools, collects their top holders (`/onchain/networks/solana/tokens/{address}/top_holders`), keeps only plain wallet accounts, scans up to 30 of them with the same rules as the app, and writes aggregate results to `public/study.json`. Wallet addresses stay in `study/raw.json`, which is not committed. Results are shown at `/study.html`. It needs a CoinGecko plan with holder access and takes 15 to 30 minutes, since quotes are paced for Jupiter's rate limit. A Jupiter key is recommended. The run can be stopped and resumed, and `--fresh` starts over.
+
+The sample is large holders of trending tokens, so it leans towards unsellable positions. It is a snapshot, not a market-wide study.
+
 ## Architecture
 
 ```mermaid

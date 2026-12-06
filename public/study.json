@@ -1,0 +1,283 @@
+{
+ "generatedAt": "2026-12-06T14:34:56.682Z",
+ "startedAt": "2026-12-06T13:47:14.083Z",
+ "walletsRequested": 30,
+ "seedTokens": [
+  "FEPE",
+  "P=NIS",
+  "Blep",
+  "QI",
+  "CLAUDIA",
+  "ZEREBRO",
+  "JIMMY",
+  "QAURA",
+  "HKR",
+  "STRK"
+ ],
+ "wallets": {
+  "requested": 30,
+  "scanned": 30,
+  "failed": 0,
+  "withPricedTokens": 30
+ },
+ "positions": {
+  "checked": 146,
+  "unknownLeftOut": 0,
+  "sellable": 71,
+  "loss": 69,
+  "noroute": 6
+ },
+ "value": {
+  "paper": 36642120345.639275,
+  "exit": 9505954.986734003,
+  "quotedSharePct": 0.025942698995216017,
+  "medianWalletSharePct": 81.61310973908829,
+  "noRoutePaper": 36593677470.937836,
+  "largest": [
+   {
+    "symbol": "BΤC",
+    "paper": 36566882678.87519,
+    "liquidity": 238.20988522046704,
+    "verdict": "noroute",
+    "pctOfPaper": 99.79466890547168
+   },
+   {
+    "symbol": "ARX",
+    "paper": 14057253.593619155,
+    "liquidity": 61489.409687744344,
+    "verdict": "noroute",
+    "pctOfPaper": 0.0383636467022632
+   },
+   {
+    "symbol": "FIGHT",
+    "paper": 11056602.543818183,
+    "liquidity": 42917.57228961623,
+    "verdict": "noroute",
+    "pctOfPaper": 0.030174570793182864
+   }
+  ]
+ },
+ "liquidity": {
+  "positionsWithLiquidity": 146,
+  "holdingLargerThanPool": {
+   "n": 23,
+   "noRoute": 6
+  },
+  "holdingWithinPool": {
+   "n": 123,
+   "noRoute": 0
+  }
+ },
+ "perWallet": [
+  {
+   "id": "w01",
+   "paper": 14391.077443361051,
+   "exit": 7225.082242,
+   "positions": 1,
+   "noRoute": 0
+  },
+  {
+   "id": "w02",
+   "paper": 494179.16369905055,
+   "exit": 290897.58214799996,
+   "positions": 10,
+   "noRoute": 0
+  },
+  {
+   "id": "w03",
+   "paper": 36629738595.247215,
+   "exit": 4851234.203815,
+   "positions": 10,
+   "noRoute": 3
+  },
+  {
+   "id": "w04",
+   "paper": 540467.2633996007,
+   "exit": 309458.17152900004,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w05",
+   "paper": 2851.0536409606107,
+   "exit": 2372.822202,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w06",
+   "paper": 40031.530741756265,
+   "exit": 32700.869507999996,
+   "positions": 10,
+   "noRoute": 0
+  },
+  {
+   "id": "w07",
+   "paper": 519049.9341710679,
+   "exit": 300126.910806,
+   "positions": 7,
+   "noRoute": 0
+  },
+  {
+   "id": "w08",
+   "paper": 1439432.4387292475,
+   "exit": 604241.5926440001,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w09",
+   "paper": 5714.620565789709,
+   "exit": 4501.352463,
+   "positions": 5,
+   "noRoute": 0
+  },
+  {
+   "id": "w10",
+   "paper": 2764.5739137898036,
+   "exit": 2406.774383,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w11",
+   "paper": 2947.5207056752192,
+   "exit": 2352.6743739999997,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w12",
+   "paper": 212521.09789806994,
+   "exit": 152318.764061,
+   "positions": 1,
+   "noRoute": 0
+  },
+  {
+   "id": "w13",
+   "paper": 11758.783527133495,
+   "exit": 6473.095504,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w14",
+   "paper": 5709.952704411729,
+   "exit": 5019.024638,
+   "positions": 4,
+   "noRoute": 0
+  },
+  {
+   "id": "w15",
+   "paper": 22316.676914692798,
+   "exit": 18922.567603,
+   "positions": 4,
+   "noRoute": 0
+  },
+  {
+   "id": "w16",
+   "paper": 72225.18305353231,
+   "exit": 65452.113535000004,
+   "positions": 10,
+   "noRoute": 0
+  },
+  {
+   "id": "w17",
+   "paper": 11117.543752323474,
+   "exit": 9904.055321,
+   "positions": 3,
+   "noRoute": 0
+  },
+  {
+   "id": "w18",
+   "paper": 372.84983973661843,
+   "exit": 350.99102200000004,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w19",
+   "paper": 43117.60450670998,
+   "exit": 35226.133883999995,
+   "positions": 10,
+   "noRoute": 0
+  },
+  {
+   "id": "w20",
+   "paper": 124412.7599101833,
+   "exit": 113450.45704699999,
+   "positions": 5,
+   "noRoute": 0
+  },
+  {
+   "id": "w21",
+   "paper": 6055.225618771516,
+   "exit": 4269.187248,
+   "positions": 4,
+   "noRoute": 0
+  },
+  {
+   "id": "w22",
+   "paper": 4118.692259215319,
+   "exit": 3712.659637,
+   "positions": 1,
+   "noRoute": 0
+  },
+  {
+   "id": "w23",
+   "paper": 87288.05341056226,
+   "exit": 83771.933562,
+   "positions": 10,
+   "noRoute": 0
+  },
+  {
+   "id": "w24",
+   "paper": 16215.408353908682,
+   "exit": 13221.790625,
+   "positions": 1,
+   "noRoute": 0
+  },
+  {
+   "id": "w25",
+   "paper": 241610.9498673948,
+   "exit": 166992.961215,
+   "positions": 1,
+   "noRoute": 0
+  },
+  {
+   "id": "w26",
+   "paper": 8389333.927464299,
+   "exit": 2385542.610806,
+   "positions": 10,
+   "noRoute": 2
+  },
+  {
+   "id": "w27",
+   "paper": 44824.83591954868,
+   "exit": 9043.180653,
+   "positions": 10,
+   "noRoute": 1
+  },
+  {
+   "id": "w28",
+   "paper": 740.2262486303014,
+   "exit": 711.080964,
+   "positions": 2,
+   "noRoute": 0
+  },
+  {
+   "id": "w29",
+   "paper": 22483.657097729185,
+   "exit": 20706.376393,
+   "positions": 10,
+   "noRoute": 0
+  },
+  {
+   "id": "w30",
+   "paper": 3697.7866573756705,
+   "exit": 3347.966902,
+   "positions": 3,
+   "noRoute": 0
+  }
+ ]
+}

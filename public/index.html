@@ -33,6 +33,7 @@ figure{border-left:1px solid var(--line);padding:32px 24px;min-width:0}figcaptio
 .ctl input{flex:0 0 260px;max-width:60vw;padding:0;border:0;accent-color:var(--ok)}select{background:var(--bg);color:var(--text);border:1px solid #3a454f;padding:7px;font:inherit}output{color:var(--text);min-width:4ch}
 tr.why td{text-align:left;white-space:normal;padding:0 24px 10px;color:var(--mute);font-size:12px;position:static}tbody tr:has(+tr.why) td{border-bottom:0}
 #days{display:flex;align-items:flex-end;gap:3px;height:64px;margin:14px 24px 4px}#days i{flex:1;background:var(--ok);min-height:2px;opacity:.75}#pool{border-top:1px solid var(--line)}#pool p{padding:4px 24px 12px;color:var(--mute)}
+#findings-box{padding:20px 24px;border-bottom:1px solid var(--line)}#findings{font-size:17px;line-height:1.5;color:#fff;max-width:80ch}.acts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:14px}.acts button{background:none;color:var(--text);border-color:#3a454f}#copied{color:var(--ok)}.note{margin-top:10px;color:var(--mute);font-size:12px}
 #try{margin-top:12px;background:none;color:var(--text);border-color:#3a454f}
 #srows tr.sel td{background:#1b242b}
 footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:var(--mute);font-size:12px}footer a{color:var(--text)}
@@ -81,6 +82,9 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:
   </dl>
 </div>
 <section id="result" hidden>
+  <div id="findings-box" hidden><p id="findings"></p>
+    <div class="acts"><button type="button" id="sharelink">Copy link</button><button type="button" id="sharex">Copy summary for X</button><button type="button" id="csv">Download CSV</button><span id="copied" role="status"></span></div>
+    <p class="note">The link contains this wallet address, so anyone who opens it can see its holdings. It runs a fresh scan, so numbers may differ.</p></div>
   <div class="k"><div>Quoted exit<b id="exit"></b></div><div>Paper value<b id="paper"></b></div><div>Quoted share of paper<b id="pct"></b></div><div>Positions without a route<b id="nr"></b></div></div>
   <div class="bar" aria-hidden="true"><i id="bx" style="background:var(--ok)"></i><i id="bl" style="background:var(--loss)"></i><i id="bn" style="background:var(--none)"></i></div>
   <div class="leg"><span><u style="background:var(--ok)"></u>Quoted exit</span><span><u style="background:var(--loss)"></u>Gap to paper on quoted tokens</span><span><u style="background:var(--none)"></u>No route</span><span id="scope"></span></div>
@@ -106,8 +110,9 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:14px 24px;color:
   <p>Above the diagonal, the paper value of the holding is larger than the liquidity CoinGecko reports for the token. Both scales are logarithmic.</p>
   <div id="chart"></div>
 </section>
-<footer><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by Coingecko API</a> for prices, liquidity and volume. Exit quotes by Jupiter. Balances and freeze authority from Solana. Each token is quoted as if sold alone, into USDC. SOL, USDC and zero-decimal tokens are not counted. A quote is not a guaranteed sale, and this is not financial advice.</footer>
-</main><script>
+<footer><a id="studylink" href="/study.html" hidden>Read the snapshot study</a> <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by Coingecko API</a> for prices, liquidity and volume. Exit quotes by Jupiter. Balances and freeze authority from Solana. Each token is quoted as if sold alone, into USDC. SOL, USDC and zero-decimal tokens are not counted. A quote is not a guaranteed sale, and this is not financial advice.</footer>
+</main><script type="module">
+import { findings, shareText, toCsv } from "/findings.mjs";
 const $ = (id) => document.getElementById(id);
 const usd = (v) => v == null ? "unknown" : "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -127,6 +132,7 @@ function totals() {
   $("paper").textContent = known.length ? usd(paper) : "pending";
   $("pct").textContent = paper ? (exit / paper * 100).toFixed(1) + "%" : "pending";
   $("nr").textContent = `${list.filter((t) => t.verdict === "noroute").length} of ${list.length}`;
+  $("findings").textContent = findings(list); $("findings-box").hidden = !known.length;
   for (const [id, v] of [["bx", exit], ["bl", gap], ["bn", none]]) $(id).style.width = (whole ? v / whole * 100 : 0) + "%";
 }
 
@@ -296,6 +302,15 @@ fetch("/api/example").then((r) => r.json()).then(({ wallet }) => {
   $("try").hidden = false;
   $("try").addEventListener("click", () => { $("w").value = wallet; $("f").requestSubmit(); });
 }).catch(() => {});
+fetch("/study.json", { method: "HEAD" }).then((r) => { if (r.ok) $("studylink").hidden = false; }).catch(() => {});
+const link = () => `${location.origin}/?wallet=${encodeURIComponent(scanned)}`;
+const said = (m) => { $("copied").textContent = m; setTimeout(() => ($("copied").textContent = ""), 2500); };
+const copy = (text, m) => navigator.clipboard.writeText(text).then(() => said(m), () => said("Copy failed. Select the text manually."));
+$("sharelink").addEventListener("click", () => copy(link(), "Link copied"));
+$("sharex").addEventListener("click", () => copy(shareText(list, link()), "Summary copied"));
+$("csv").addEventListener("click", () => {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([toCsv(list)], { type: "text/csv" })); a.download = "ebbmark-results.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
 $("range").addEventListener("input", sizer); $("limit").addEventListener("change", sizer);
 
 addEventListener("resize", () => { if (list.length) chart(); });
@@ -305,8 +320,12 @@ $("f").addEventListener("submit", async (ev) => {
   $("rows").replaceChildren(); $("chart").replaceChildren(); $("status").textContent = "Starting";
   running?.abort(); running = null; $("sizer").hidden = true;
   scanned = $("w").value.trim();
+  try { history.replaceState(null, "", "?wallet=" + encodeURIComponent(scanned)); } catch {}
   try { await stream("/api/scan?wallet=" + encodeURIComponent(scanned), undefined, show); }
   catch { $("status").textContent = "The scan was cut off. Totals are incomplete."; }
   $("go").disabled = false;
 });
+// Runs last, so the submit handler above is already attached.
+const given = new URLSearchParams(location.search).get("wallet");
+if (given && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(given)) { $("w").value = given; $("f").requestSubmit(); }
 </script></body></html>
