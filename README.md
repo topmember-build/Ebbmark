@@ -7,7 +7,11 @@ Ebbmark turns CoinGecko onchain data into a clear picture of how much of a Solan
 Built for Long Tail, the Coingecko API x Superteam Solana hackathon (Analytics, Data & Media track). Built solo during the build window, December 2026, from the first commit.
 
 **Live app:** https://ebbmark-online.vercel.app/
+<<<<<<< HEAD
 **Demo video:** https://youtu.be/nUM4Sr5QAvc
+=======
+**Demo video:** 
+>>>>>>> e917cb292316f7f0e1a1edc4cdec6bd3a7e09239
 **Snapshot study:** https://ebbmark-online.vercel.app/study.html
 
 ## The problem
